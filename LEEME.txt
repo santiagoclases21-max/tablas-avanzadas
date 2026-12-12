@@ -1,0 +1,21 @@
+TABLAS AVANZADAS MEMORY PLUS - PARA XAMPP + SUBLIME TEXT
+============================================================
+
+1. Descarga los 3 archivos: index.html, style.css, app.js
+2. Crea en tu laptop: C:\xampp\htdocs\tablas
+3. Copia los 3 archivos dentro de esa carpeta tablas
+4. Abre XAMPP Control Panel > Start Apache (en verde)
+5. Abre Chrome y escribe: localhost/tablas
+6. Para modificar: Abre Sublime Text > File > Open Folder > C:\xampp\htdocs\tablas
+   - index.html = estructura, textos, botones
+   - style.css = colores, tamaños, diseño
+   - app.js = lógica, pasos, huella, claves, voz
+7. Guarda en Sublime y recarga localhost/tablas en Chrome.
+
+HUELLA:
+- Abre en Chrome desde localhost/tablas, no dentro del chat.
+- Ten huella activada en Ajustes de Windows / celular.
+- Si la huella falla, usa "Entra con tu clave de dueño" para no quedarte afuera.
+
+DUEÑO: huella + clave de respaldo Vinicio73 (se puede cambiar en app.js)
+ESTUDIANTE: clave 24h generada con botón "Generar clave para el estudiante"
