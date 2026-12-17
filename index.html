@@ -8,33 +8,133 @@
   <link rel="stylesheet" href="Style.css">
 
   <style>
-    body { font-family: system-ui, sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; background: #f4f6f9; margin: 0; padding: 12px; }
-    .card { background: #fff; padding: 1.75rem; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.1); max-width: 440px; width: 100%; text-align: center; color: #111; }
-    .btn { display: block; width: 100%; padding: 12px; margin: 8px 0; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      font-family: system-ui, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 12px;
+    }
+    .card {
+      background: #fff;
+      padding: clamp(1rem, 3.5vw, 1.75rem);
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+      max-width: 440px;
+      width: 100%;
+      text-align: center;
+      color: #111;
+    }
+    h2 { font-size: clamp(1.25rem, 4vw, 1.5rem); margin-top: 0; }
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      border: none;
+      border-radius: 8px;
+      font-size: clamp(0.92rem, 2.5vw, 1rem);
+      font-weight: 600;
+      cursor: pointer;
+    }
     .btn-dueno { background: #1e3a8a; color: #fff; }
     .btn-estudiante { background: #0f766e; color: #fff; }
-    .btn-reg { background: #e2e8f0; color: #1e293b; font-size: 13px; padding: 9px; }
-    .codigo-box { background: #eff6ff; border: 2px dashed #2563eb; border-radius: 10px; padding: 14px; margin: 12px 0; }
-    .codigo-valor { font-size: 32px; font-weight: 800; letter-spacing: 6px; color: #1e3a8a; margin: 6px 0; }
-    .input-codigo { width: 100%; padding: 11px; font-size: 18px; text-align: center; letter-spacing: 4px; border: 2px solid #cbd5e1; border-radius: 8px; margin: 8px 0; box-sizing: border-box; }
+    .btn-reg { background: #e2e8f0; color: #1e293b; font-size: 13px; padding: 10px; }
+    .codigo-box {
+      background: #eff6ff;
+      border: 2px dashed #2563eb;
+      border-radius: 10px;
+      padding: 14px;
+      margin: 12px 0;
+    }
+    .codigo-valor {
+      font-size: clamp(1.65rem, 7vw, 2rem);
+      font-weight: 800;
+      letter-spacing: clamp(3px, 1.5vw, 6px);
+      color: #1e3a8a;
+      margin: 6px 0;
+    }
+    .input-codigo {
+      width: 100%;
+      padding: 11px;
+      font-size: clamp(1rem, 4vw, 1.15rem);
+      text-align: center;
+      letter-spacing: 4px;
+      border: 2px solid #cbd5e1;
+      border-radius: 8px;
+      margin: 8px 0;
+    }
+    .fila-intervalo {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+      align-items: stretch;
+    }
+    .fila-intervalo input {
+      margin: 0;
+      flex: 1;
+      min-width: 0;
+      padding: 10px;
+      border: 2px solid #cbd5e1;
+      border-radius: 8px;
+    }
+    .fila-intervalo button {
+      width: auto;
+      margin: 0;
+      padding: 10px 14px;
+      flex-shrink: 0;
+    }
     .hidden { display: none; }
-    #estado { margin-top: 12px; font-size: 14px; font-weight: 600; color: #b91c1c; }
+    #estado { margin-top: 12px; font-size: 14px; font-weight: 600; color: #b91c1c; word-break: break-word; }
 
     #panel-dueno, #panel-estudiante { max-width: 560px; }
-    .imagen-dueno { width: 140px; height: 140px; border-radius: 50%; object-fit: cover; border: 4px solid #1e3a8a; margin: 4px auto 8px; display: block; background: #e2e8f0; }
-    .nombre-dueno { font-size: 24px; font-weight: 800; color: #1e3a8a; margin: 4px 0; }
+    .imagen-dueno {
+      width: clamp(100px, 28vw, 140px);
+      height: clamp(100px, 28vw, 140px);
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid #1e3a8a;
+      margin: 4px auto 8px;
+      display: block;
+      background: #e2e8f0;
+    }
+    .nombre-dueno {
+      font-size: clamp(1.2rem, 4.5vw, 1.5rem);
+      font-weight: 800;
+      color: #1e3a8a;
+      margin: 4px 0;
+      word-break: break-word;
+    }
     .seccion { text-align: left; margin-top: 16px; padding-top: 14px; border-top: 1px solid #e2e8f0; }
     .seccion h3 { margin: 0 0 8px; font-size: 16px; }
-    input[type=file] { width: 100%; font-size: 14px; margin: 6px 0; }
+    input[type=file] { width: 100%; font-size: 13px; margin: 6px 0; max-width: 100%; }
 
-    .visor { width: 100%; height: 420px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; overflow: auto; position: relative; }
+    .visor {
+      width: 100%;
+      height: clamp(260px, 50vh, 420px);
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f8fafc;
+      overflow: auto;
+      position: relative;
+    }
     .visor img { width: 100%; height: auto; display: block; }
     .visor iframe { width: 100%; height: 100%; border: 0; }
-    .visor pre { margin: 0; padding: 12px; text-align: left; white-space: pre-wrap; font-size: 14px; }
+    .visor pre { margin: 0; padding: 12px; text-align: left; white-space: pre-wrap; word-break: break-word; font-size: 14px; }
     .visor-bloqueo { position: absolute; inset: 0; z-index: 2; }
 
     #panel-estudiante { user-select: none; -webkit-user-select: none; }
     #panel-estudiante img { -webkit-user-drag: none; pointer-events: none; }
+
+    @media (max-width: 480px) {
+      body { align-items: flex-start; padding: 8px; }
+      .fila-intervalo { flex-direction: column; }
+      .fila-intervalo button { width: 100%; }
+    }
   </style>
 </head>
 <body>
@@ -62,7 +162,7 @@
 
     <div class="seccion">
       <h3>Mi perfil</h3>
-      <input id="nombre-input" type="text" placeholder="Escribe tu nombre" style="margin: 0 0 6px; width: 100%; padding: 10px; border: 2px solid #cbd5e1; border-radius: 8px; box-sizing: border-box;">
+      <input id="nombre-input" type="text" placeholder="Escribe tu nombre" style="margin: 0 0 6px; width: 100%; padding: 10px; border: 2px solid #cbd5e1; border-radius: 8px;">
       <button class="btn btn-reg" onclick="guardarNombre()">Guardar nombre</button>
       <label style="font-size: 13px; font-weight: 600;">Cambiar imagen (JPG/PNG):</label>
       <input id="imagen-input" type="file" accept="image/*" onchange="cambiarImagen(event)">
@@ -81,9 +181,9 @@
       <h3>Código del estudiante</h3>
 
       <label for="intervalo-dias" style="font-size: 13px; font-weight: 700;">Intervalo de cambio del código (días):</label>
-      <div style="display: flex; gap: 8px; margin-top: 4px;">
-        <input id="intervalo-dias" type="number" min="1" max="365" value="1" style="margin: 0; flex: 1; padding: 10px; border: 2px solid #cbd5e1; border-radius: 8px;">
-        <button class="btn btn-dueno" style="width: auto; margin: 0; padding: 10px 14px;" onclick="actualizarIntervalo()">Aplicar</button>
+      <div class="fila-intervalo">
+        <input id="intervalo-dias" type="number" min="1" max="365" value="1">
+        <button class="btn btn-dueno" onclick="actualizarIntervalo()">Aplicar</button>
       </div>
 
       <div class="codigo-box" style="text-align: center;">
