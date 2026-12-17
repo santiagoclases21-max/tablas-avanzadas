@@ -6,38 +6,46 @@
   <title>Tablas Avanzadas Memory Plus + Briela</title>
 
   <style>
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
     body {
       font-family: Arial, sans-serif;
       margin: 0;
       background: #0f172a;
       color: #fff;
+      overflow-x: hidden;
     }
     header {
       background: #1e293b;
-      padding: 12px;
+      padding: 12px 16px;
       text-align: center;
       position: sticky;
       top: 0;
       z-index: 10;
     }
-    header h1 { margin: 0; font-size: 22px; }
-    header p  { margin: 4px 0 0; color: #fbbf24; }
-    .wrap { max-width: 920px; margin: 0 auto; padding: 16px; }
+    header h1 { margin: 0; font-size: clamp(1rem, 3.8vw, 1.375rem); line-height: 1.25; }
+    header p  { margin: 4px 0 0; color: #fbbf24; font-size: clamp(0.82rem, 2.8vw, 0.95rem); }
+    .wrap {
+      max-width: 920px;
+      width: 100%;
+      margin: 0 auto;
+      padding: clamp(10px, 3vw, 16px);
+    }
     .card {
       background: #fff;
       color: #111;
       border-radius: 16px;
-      padding: 20px;
+      padding: clamp(14px, 3.5vw, 20px);
       margin: 12px 0;
     }
+    h2 { font-size: clamp(1.15rem, 3.8vw, 1.5rem); margin-top: 0; }
     button {
       border: 0;
       border-radius: 12px;
       padding: 12px 16px;
-      font-size: 16px;
+      font-size: clamp(0.9rem, 2.6vw, 1rem);
       cursor: pointer;
       font-weight: 700;
+      max-width: 100%;
     }
     .btn-blue   { background: #2563eb; color: #fff; }
     .btn-green  { background: #16a34a; color: #fff; }
@@ -52,25 +60,44 @@
       font-size: 16px;
       margin: 8px 0;
     }
-    .pasos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .pasos button { background: #7c3aed; color: #fff; padding: 18px; }
+    .pasos {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .pasos button {
+      background: #7c3aed;
+      color: #fff;
+      padding: clamp(12px, 3vw, 18px) 10px;
+      line-height: 1.3;
+    }
     .qbox {
       background: #fef9c3;
       border: 3px solid #eab308;
       border-radius: 16px;
-      padding: 22px;
+      padding: clamp(16px, 4vw, 22px) 12px;
       text-align: center;
-      font-size: 36px;
+      font-size: clamp(1.6rem, 7vw, 2.25rem);
       font-weight: 900;
       margin: 12px 0;
+      word-break: break-word;
     }
-    .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .opts button { background: #2563eb; color: #fff; font-size: 22px; padding: 14px; }
+    .opts {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .opts button {
+      background: #2563eb;
+      color: #fff;
+      font-size: clamp(1.05rem, 4vw, 1.375rem);
+      padding: 14px 10px;
+    }
     .ok  { color: #16a34a; font-weight: 900; }
     .bad { color: #dc2626; font-weight: 900; }
     .bar { height: 14px; background: #e5e7eb; border-radius: 99px; overflow: hidden; }
     .bar > div { height: 100%; background: #dc2626; width: 100%; transition: width 0.2s linear; }
-    .small  { font-size: 13px; color: #475569; }
+    .small  { font-size: 13px; color: #475569; line-height: 1.4; }
     .hidden { display: none; }
     .top    { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
     #briela { border: 3px solid #db2777; background: #fdf2f8; color: #111; }
@@ -80,6 +107,19 @@
       padding: 12px;
       margin: 8px 0;
       border: 1px solid #fbcfe8;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    @media (max-width: 700px) {
+      .pasos { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 480px) {
+      .pasos { grid-template-columns: 1fr; }
+      .opts { grid-template-columns: 1fr; }
+      .top > button { flex: 1 1 100%; }
+      #briela > button.btn-pink { width: 100%; }
+      #zonaEscribir > button.btn-green { width: 100%; }
     }
   </style>
 </head>
