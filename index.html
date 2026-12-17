@@ -2,10 +2,11 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <!-- Permite que el diseño se adapte correctamente a pantallas de celular -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Tablas Avanzadas - Acceso Dueño (Huella) y Estudiante (Código)</title>
+
   <link rel="stylesheet" href="Style.css">
+
   <style>
     body { font-family: system-ui, sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; background: #f4f6f9; margin: 0; padding: 12px; }
     .card { background: #fff; padding: 1.75rem; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.1); max-width: 440px; width: 100%; text-align: center; color: #111; }
@@ -18,83 +19,161 @@
     .input-codigo { width: 100%; padding: 11px; font-size: 18px; text-align: center; letter-spacing: 4px; border: 2px solid #cbd5e1; border-radius: 8px; margin: 8px 0; box-sizing: border-box; }
     .hidden { display: none; }
     #estado { margin-top: 12px; font-size: 14px; font-weight: 600; color: #b91c1c; }
+
+    #panel-dueno, #panel-estudiante { max-width: 560px; }
+    .imagen-dueno { width: 140px; height: 140px; border-radius: 50%; object-fit: cover; border: 4px solid #1e3a8a; margin: 4px auto 8px; display: block; background: #e2e8f0; }
+    .nombre-dueno { font-size: 24px; font-weight: 800; color: #1e3a8a; margin: 4px 0; }
+    .seccion { text-align: left; margin-top: 16px; padding-top: 14px; border-top: 1px solid #e2e8f0; }
+    .seccion h3 { margin: 0 0 8px; font-size: 16px; }
+    input[type=file] { width: 100%; font-size: 14px; margin: 6px 0; }
+
+    .visor { width: 100%; height: 420px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; overflow: auto; position: relative; }
+    .visor img { width: 100%; height: auto; display: block; }
+    .visor iframe { width: 100%; height: 100%; border: 0; }
+    .visor pre { margin: 0; padding: 12px; text-align: left; white-space: pre-wrap; font-size: 14px; }
+    .visor-bloqueo { position: absolute; inset: 0; z-index: 2; }
+
+    #panel-estudiante { user-select: none; -webkit-user-select: none; }
+    #panel-estudiante img { -webkit-user-drag: none; pointer-events: none; }
   </style>
 </head>
 <body>
 
-  <!-- PANTALLA PRINCIPAL DE ACCESO -->
   <div id="login-view" class="card">
     <h2>Acceso al Sistema</h2>
-    <p style="font-size: 14px; color: #475569;">Dueño: huella digital. Estudiante: código temporal.</p>
+    <p style="font-size: 14px; color: #475569;">Dueño: huella digital. Estudiante: código de 4 dígitos.</p>
 
-    <!-- Ingreso exclusivo del dueño mediante huella -->
     <button class="btn btn-dueno" onclick="ingresarDuenoConHuella()">Soy el dueño (Huella)</button>
     <button class="btn btn-reg" onclick="registrarHuellaDueno()">Registrar / Actualizar huella del dueño</button>
 
     <hr style="margin: 16px 0; border: 0; border-top: 1px solid #e2e8f0;">
 
-    <!-- Ingreso del estudiante mediante código generado por el dueño -->
-    <label for="codigo-estudiante-input" style="font-size: 14px; font-weight: 600; display: block;">Soy el estudiante (Ingresa el código)</label>
-    <input id="codigo-estudiante-input" class="input-codigo" type="text" maxlength="6" placeholder="000000" autocomplete="off">
+    <label for="codigo-estudiante-input" style="font-size: 14px; font-weight: 600; display: block;">Soy el estudiante (Ingresa el código de 4 dígitos)</label>
+    <input id="codigo-estudiante-input" class="input-codigo" type="text" maxlength="4" placeholder="0000" autocomplete="off">
     <button class="btn btn-estudiante" onclick="ingresarEstudianteConCodigo()">Entrar con código</button>
 
     <div id="estado"></div>
   </div>
 
-  <!-- PANEL DEL DUEÑO -->
   <div id="panel-dueno" class="card hidden">
-    <h2>Panel del Dueño</h2>
-    <p style="font-size: 14px; color: #475569;">Acceso biométrico verificado.</p>
+    <img id="imagen-dueno" class="imagen-dueno" alt="Imagen del dueño">
+    <div id="nombre-dueno" class="nombre-dueno">Dueño</div>
+    <p style="font-size: 14px; color: #475569; margin: 0;">Acceso biométrico verificado.</p>
 
-    <!-- Control del intervalo (en segundos) para rotar el código del estudiante -->
-    <div style="text-align: left; margin-top: 10px;">
-      <label for="intervalo-seg" style="font-size: 13px; font-weight: 700;">Intervalo de cambio del código (segundos):</label>
+    <div class="seccion">
+      <h3>Mi perfil</h3>
+      <input id="nombre-input" type="text" placeholder="Escribe tu nombre" style="margin: 0 0 6px; width: 100%; padding: 10px; border: 2px solid #cbd5e1; border-radius: 8px; box-sizing: border-box;">
+      <button class="btn btn-reg" onclick="guardarNombre()">Guardar nombre</button>
+      <label style="font-size: 13px; font-weight: 600;">Cambiar imagen (JPG/PNG):</label>
+      <input id="imagen-input" type="file" accept="image/*" onchange="cambiarImagen(event)">
+    </div>
+
+    <div class="seccion">
+      <h3>Archivo para el estudiante</h3>
+      <input id="archivo-input" type="file" accept="image/*,.pdf,.txt,.html">
+      <button class="btn btn-dueno" onclick="subirArchivo()">Subir archivo</button>
+      <button class="btn btn-reg" onclick="borrarArchivo()">Quitar archivo subido</button>
+      <div id="archivo-estado" style="font-size: 13px; font-weight: 600; color: #15803d;"></div>
+      <div id="visor-dueno" class="visor hidden"></div>
+    </div>
+
+    <div class="seccion">
+      <h3>Código del estudiante</h3>
+
+      <label for="intervalo-dias" style="font-size: 13px; font-weight: 700;">Intervalo de cambio del código (días):</label>
       <div style="display: flex; gap: 8px; margin-top: 4px;">
-        <input id="intervalo-seg" type="number" min="5" max="86400" value="30" style="margin: 0; flex: 1;">
+        <input id="intervalo-dias" type="number" min="1" max="365" value="1" style="margin: 0; flex: 1; padding: 10px; border: 2px solid #cbd5e1; border-radius: 8px;">
         <button class="btn btn-dueno" style="width: auto; margin: 0; padding: 10px 14px;" onclick="actualizarIntervalo()">Aplicar</button>
       </div>
+
+      <div class="codigo-box" style="text-align: center;">
+        <div style="font-size: 12px; color: #334155;">CÓDIGO ACTUAL PARA ESTUDIANTE (4 DÍGITOS)</div>
+        <div id="codigo-actual" class="codigo-valor">----</div>
+        <div id="contador-texto" style="font-size: 13px; color: #1d4ed8; font-weight: 600;">Vence en --</div>
+      </div>
+
+      <button class="btn btn-reg" onclick="generarNuevoCodigo()">Generar código ahora</button>
     </div>
 
-    <!-- Visualización del código actual y contador regresivo -->
-    <div class="codigo-box">
-      <div style="font-size: 12px; color: #334155;">CÓDIGO ACTUAL PARA ESTUDIANTE</div>
-      <div id="codigo-actual" class="codigo-valor">------</div>
-      <div id="contador-texto" style="font-size: 13px; color: #1d4ed8; font-weight: 600;">Cambia en --s</div>
-    </div>
-
-    <button class="btn btn-reg" onclick="generarNuevoCodigo()">Generar código ahora</button>
     <button class="btn btn-reg" onclick="cerrarSesion()">Cerrar sesión</button>
   </div>
 
-  <!-- PANEL DEL ESTUDIANTE -->
   <div id="panel-estudiante" class="card hidden">
     <h2>Panel del Estudiante</h2>
-    <p>Acceso concedido mediante código temporal válido. Aquí va tu contenido de práctica.</p>
+    <p id="est-nombre-dueno" style="font-size: 14px; color: #475569;">Material compartido por el dueño. Solo lectura.</p>
+
+    <div id="visor-estudiante" class="visor"></div>
+    <div id="est-sin-archivo" class="hidden" style="color: #64748b; margin: 12px 0;">El dueño aún no ha subido ningún archivo.</div>
+
+    <button class="btn btn-estudiante" onclick="abrirJuegoTablas()">Abrir Juego de Tablas</button>
     <button class="btn btn-reg" onclick="cerrarSesion()">Cerrar sesión</button>
   </div>
 
   <script>
-    // Referencias a elementos del DOM y claves de almacenamiento local
     const estadoEl = document.getElementById('estado');
+
     const CLAVE_HUELLA_DUENO = 'credencial_dueno_webauthn';
     const CLAVE_CODIGO_EST = 'codigo_estudiante_actual';
     const CLAVE_EXPIRA_EST = 'codigo_estudiante_expira_en';
-    const CLAVE_INTERVALO_SEG = 'intervalo_codigo_segundos';
+    const CLAVE_INTERVALO_DIAS = 'intervalo_codigo_dias';
+    const CLAVE_NOMBRE_DUENO = 'nombre_dueno';
+    const NOMBRE_DUENO_POR_DEFECTO = 'Dueño';
 
-    let temporizadorTick = null; // Guarda el ID del intervalo de 1 segundo
+    let temporizadorTick = null;
+    let urlsTemporales = [];
 
-    // Muestra mensajes de error o éxito en la pantalla de acceso
+    const IMAGEN_POR_DEFECTO = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#dbeafe"/>' +
+      '<circle cx="50" cy="38" r="18" fill="#1e3a8a"/><path d="M14 92c4-24 24-32 36-32s32 8 36 32z" fill="#1e3a8a"/></svg>'
+    );
+
+    function abrirBD() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open('tablas_db', 1);
+        req.onupgradeneeded = () => req.result.createObjectStore('archivos');
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function bdGuardar(clave, valor) {
+      const db = await abrirBD();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction('archivos', 'readwrite');
+        tx.objectStore('archivos').put(valor, clave);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function bdLeer(clave) {
+      const db = await abrirBD();
+      return new Promise((resolve, reject) => {
+        const req = db.transaction('archivos').objectStore('archivos').get(clave);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function bdBorrar(clave) {
+      const db = await abrirBD();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction('archivos', 'readwrite');
+        tx.objectStore('archivos').delete(clave);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
     function mostrarMensaje(texto, esError = true) {
       estadoEl.style.color = esError ? '#b91c1c' : '#15803d';
       estadoEl.textContent = texto;
     }
 
-    // Convierte ArrayBuffer (binario de WebAuthn) a texto Base64 para guardarlo en localStorage
     function bufferToBase64(buffer) {
       return btoa(String.fromCharCode(...new Uint8Array(buffer)));
     }
 
-    // Convierte texto Base64 de vuelta a ArrayBuffer para validarlo en WebAuthn
     function base64ToBuffer(base64) {
       const bin = atob(base64);
       const bytes = new Uint8Array(bin.length);
@@ -102,64 +181,154 @@
       return bytes.buffer;
     }
 
-    // Obtiene el intervalo configurado en segundos (por defecto 30 segundos)
-    function obtenerIntervaloSegundos() {
-      const guardado = parseInt(localStorage.getItem(CLAVE_INTERVALO_SEG), 10);
-      return Number.isFinite(guardado) && guardado >= 5 ? guardado : 30;
+    function obtenerNombreDueno() {
+      return localStorage.getItem(CLAVE_NOMBRE_DUENO) || NOMBRE_DUENO_POR_DEFECTO;
     }
 
-    // Genera un código numérico aleatorio de 6 dígitos y fija su hora de expiración
+    async function cargarPerfilDueno() {
+      const nombre = obtenerNombreDueno();
+      document.getElementById('nombre-dueno').textContent = nombre;
+      document.getElementById('nombre-input').value = nombre;
+
+      const imgGuardada = await bdLeer('imagen_dueno');
+      const imgEl = document.getElementById('imagen-dueno');
+      if (imgGuardada) {
+        const url = URL.createObjectURL(imgGuardada);
+        urlsTemporales.push(url);
+        imgEl.src = url;
+      } else {
+        imgEl.src = IMAGEN_POR_DEFECTO;
+      }
+    }
+
+    function guardarNombre() {
+      const nombre = document.getElementById('nombre-input').value.trim();
+      if (!nombre) return alert('Escribe un nombre.');
+      localStorage.setItem(CLAVE_NOMBRE_DUENO, nombre);
+      document.getElementById('nombre-dueno').textContent = nombre;
+    }
+
+    async function cambiarImagen(evento) {
+      const archivo = evento.target.files[0];
+      if (!archivo) return;
+      if (!archivo.type.startsWith('image/')) return alert('Elige un archivo de imagen.');
+      await bdGuardar('imagen_dueno', archivo);
+      await cargarPerfilDueno();
+    }
+
+    async function subirArchivo() {
+      const archivo = document.getElementById('archivo-input').files[0];
+      if (!archivo) return alert('Primero elige un archivo.');
+      await bdGuardar('archivo_compartido', archivo);
+      document.getElementById('archivo-estado').textContent = 'Archivo subido: ' + archivo.name;
+      await mostrarArchivoEn('visor-dueno');
+    }
+
+    async function borrarArchivo() {
+      await bdBorrar('archivo_compartido');
+      document.getElementById('archivo-estado').textContent = 'Archivo quitado.';
+      document.getElementById('visor-dueno').classList.add('hidden');
+      document.getElementById('visor-dueno').innerHTML = '';
+    }
+
+    async function mostrarArchivoEn(idContenedor, soloLectura = false) {
+      const cont = document.getElementById(idContenedor);
+      const archivo = await bdLeer('archivo_compartido');
+      cont.innerHTML = '';
+      if (!archivo) { cont.classList.add('hidden'); return false; }
+      cont.classList.remove('hidden');
+
+      const url = URL.createObjectURL(archivo);
+      urlsTemporales.push(url);
+
+      if (archivo.type.startsWith('image/')) {
+        const img = document.createElement('img');
+        img.src = url;
+        img.draggable = false;
+        cont.appendChild(img);
+      } else if (archivo.type === 'application/pdf') {
+        const frame = document.createElement('iframe');
+        frame.src = url + '#toolbar=0&navpanes=0';
+        cont.appendChild(frame);
+      } else if (archivo.type.startsWith('text/') && archivo.type !== 'text/html') {
+        const pre = document.createElement('pre');
+        pre.textContent = await archivo.text();
+        cont.appendChild(pre);
+      } else {
+        cont.textContent = 'Archivo: ' + archivo.name + ' (este formato no se puede previsualizar).';
+      }
+
+      if (soloLectura) {
+        const capa = document.createElement('div');
+        capa.className = 'visor-bloqueo';
+        cont.appendChild(capa);
+      }
+      return true;
+    }
+
+    function liberarUrls() {
+      urlsTemporales.forEach(u => URL.revokeObjectURL(u));
+      urlsTemporales = [];
+    }
+
+    function obtenerIntervaloDias() {
+      const guardado = parseInt(localStorage.getItem(CLAVE_INTERVALO_DIAS), 10);
+      return Number.isFinite(guardado) && guardado >= 1 ? guardado : 1;
+    }
+
     function generarNuevoCodigo() {
-      const segundos = obtenerIntervaloSegundos();
-      const randomNum = crypto.getRandomValues(new Uint32Array(1))[0] % 1000000;
-      const codigo = String(randomNum).padStart(6, '0');
-      const expiraEn = Date.now() + segundos * 1000;
+      const dias = obtenerIntervaloDias();
+      const randomNum = crypto.getRandomValues(new Uint32Array(1))[0] % 10000;
+      const codigo = String(randomNum).padStart(4, '0');
+      const expiraEn = Date.now() + dias * 24 * 60 * 60 * 1000;
 
       localStorage.setItem(CLAVE_CODIGO_EST, codigo);
       localStorage.setItem(CLAVE_EXPIRA_EST, String(expiraEn));
       refrescarVistaCodigoDueno();
     }
 
-    // Permite al dueño modificar el tiempo de rotación y reinicia el ciclo con el nuevo tiempo
     function actualizarIntervalo() {
-      const inputSeg = document.getElementById('intervalo-seg');
-      const nuevoSeg = parseInt(inputSeg.value, 10);
+      const inputDias = document.getElementById('intervalo-dias');
+      const nuevosDias = parseInt(inputDias.value, 10);
 
-      if (!Number.isFinite(nuevoSeg) || nuevoSeg < 5) {
-        alert('Ingresa un tiempo válido de al menos 5 segundos.');
+      if (!Number.isFinite(nuevosDias) || nuevosDias < 1) {
+        alert('Ingresa una cantidad válida de al menos 1 día.');
         return;
       }
 
-      localStorage.setItem(CLAVE_INTERVALO_SEG, String(nuevoSeg));
-      generarNuevoCodigo(); // Genera un código fresco con el nuevo intervalo
+      localStorage.setItem(CLAVE_INTERVALO_DIAS, String(nuevosDias));
+      generarNuevoCodigo();
     }
 
-    // Actualiza en pantalla el código vigente y los segundos restantes
     function refrescarVistaCodigoDueno() {
       const ahora = Date.now();
       let codigo = localStorage.getItem(CLAVE_CODIGO_EST);
       let expiraEn = parseInt(localStorage.getItem(CLAVE_EXPIRA_EST), 10);
 
-      // Si no existe código o ya venció, se genera uno nuevo automáticamente
-      if (!codigo || !expiraEn || ahora >= expiraEn) {
+      if (!codigo || codigo.length !== 4 || !expiraEn || ahora >= expiraEn) {
         generarNuevoCodigo();
         return;
       }
 
-      const restantesSeg = Math.max(0, Math.ceil((expiraEn - ahora) / 1000));
+      const restantesSeg = Math.max(0, Math.floor((expiraEn - ahora) / 1000));
+      const diasRest = Math.floor(restantesSeg / 86400);
+      const horasRest = Math.floor((restantesSeg % 86400) / 3600);
+      const minsRest = Math.floor((restantesSeg % 3600) / 60);
+      const segsRest = restantesSeg % 60;
+      const intervaloDias = obtenerIntervaloDias();
+
       document.getElementById('codigo-actual').textContent = codigo;
-      document.getElementById('contador-texto').textContent = `Cambia en ${restantesSeg}s (cada ${obtenerIntervaloSegundos()}s)`;
+      document.getElementById('contador-texto').textContent =
+        `Vence en ${diasRest}d ${horasRest}h ${minsRest}m ${segsRest}s (cambia cada ${intervaloDias} ${intervaloDias === 1 ? 'día' : 'días'})`;
     }
 
-    // Inicia el reloj que revisa cada segundo si debe rotar el código
     function iniciarRelojCodigo() {
       if (temporizadorTick) clearInterval(temporizadorTick);
-      document.getElementById('intervalo-seg').value = obtenerIntervaloSegundos();
+      document.getElementById('intervalo-dias').value = obtenerIntervaloDias();
       refrescarVistaCodigoDueno();
       temporizadorTick = setInterval(refrescarVistaCodigoDueno, 1000);
     }
 
-    // Registra la huella EXCLUSIVAMENTE para el rol 'dueno'
     async function registrarHuellaDueno() {
       if (!window.PublicKeyCredential) {
         return mostrarMensaje('Este navegador/contexto no soporta huella (WebAuthn). Usa HTTPS o localhost.');
@@ -197,7 +366,6 @@
       }
     }
 
-    // Valida la huella EXCLUSIVAMENTE para el dueño
     async function ingresarDuenoConHuella() {
       const credencialGuardada = localStorage.getItem(CLAVE_HUELLA_DUENO);
       if (!credencialGuardada) {
@@ -220,24 +388,32 @@
           }
         });
 
-        // Muestra el panel del dueño y arranca el código automático para estudiantes
-        document.getElementById('login-view').classList.add('hidden');
-        document.getElementById('panel-dueno').classList.remove('hidden');
-        iniciarRelojCodigo();
+        await abrirPanelDueno();
         mostrarMensaje('');
       } catch (err) {
         mostrarMensaje('Huella del dueño no verificada o cancelada.');
       }
     }
 
-    // Valida el código ingresado por el estudiante contra el código activo y no vencido
-    function ingresarEstudianteConCodigo() {
+    async function abrirPanelDueno() {
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('panel-dueno').classList.remove('hidden');
+      await cargarPerfilDueno();
+      const hay = await mostrarArchivoEn('visor-dueno');
+      document.getElementById('archivo-estado').textContent = hay ? 'Hay un archivo subido.' : 'Aún no has subido archivo.';
+      iniciarRelojCodigo();
+    }
+
+    async function ingresarEstudianteConCodigo() {
       const ingresado = document.getElementById('codigo-estudiante-input').value.trim();
       const codigoActivo = localStorage.getItem(CLAVE_CODIGO_EST);
       const expiraEn = parseInt(localStorage.getItem(CLAVE_EXPIRA_EST), 10);
 
       if (!ingresado) {
-        return mostrarMensaje('Ingresa el código que te dio el dueño.');
+        return mostrarMensaje('Ingresa el código de 4 dígitos que te dio el dueño.');
+      }
+      if (!/^\d{4}$/.test(ingresado)) {
+        return mostrarMensaje('El código debe tener exactamente 4 números.');
       }
       if (!codigoActivo || !expiraEn || Date.now() >= expiraEn) {
         return mostrarMensaje('El código ha expirado. Pide uno nuevo al dueño.');
@@ -246,22 +422,52 @@
         return mostrarMensaje('Código incorrecto. Verifica e inténtalo de nuevo.');
       }
 
+      sessionStorage.setItem('sesion_estudiante_activa', '1');
+
       document.getElementById('codigo-estudiante-input').value = '';
       document.getElementById('login-view').classList.add('hidden');
       document.getElementById('panel-estudiante').classList.remove('hidden');
+      document.getElementById('est-nombre-dueno').textContent = 'Material compartido por ' + obtenerNombreDueno() + '. Solo lectura.';
+
+      const hay = await mostrarArchivoEn('visor-estudiante', true);
+      document.getElementById('est-sin-archivo').classList.toggle('hidden', hay);
       mostrarMensaje('');
     }
 
-    // Cierra la sesión actual y vuelve al login
+    function abrirJuegoTablas() {
+      liberarUrls();
+      window.location.href = 'juego_tablas.html';
+    }
+
     function cerrarSesion() {
+      sessionStorage.removeItem('sesion_estudiante_activa');
       if (temporizadorTick) {
         clearInterval(temporizadorTick);
         temporizadorTick = null;
       }
+      liberarUrls();
+      document.getElementById('visor-dueno').innerHTML = '';
+      document.getElementById('visor-estudiante').innerHTML = '';
       document.getElementById('panel-dueno').classList.add('hidden');
       document.getElementById('panel-estudiante').classList.add('hidden');
       document.getElementById('login-view').classList.remove('hidden');
     }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      if (sessionStorage.getItem('sesion_estudiante_activa') === '1') {
+        const codigoActivo = localStorage.getItem(CLAVE_CODIGO_EST);
+        const expiraEn = parseInt(localStorage.getItem(CLAVE_EXPIRA_EST), 10);
+        if (codigoActivo && expiraEn && Date.now() < expiraEn) {
+          document.getElementById('login-view').classList.add('hidden');
+          document.getElementById('panel-estudiante').classList.remove('hidden');
+          document.getElementById('est-nombre-dueno').textContent = 'Material compartido por ' + obtenerNombreDueno() + '. Solo lectura.';
+          const hay = await mostrarArchivoEn('visor-estudiante', true);
+          document.getElementById('est-sin-archivo').classList.toggle('hidden', hay);
+        }
+      }
+    });
+
+    document.getElementById('panel-estudiante').addEventListener('contextmenu', e => e.preventDefault());
   </script>
 </body>
 </html>
