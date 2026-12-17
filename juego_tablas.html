@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Tablas Avanzadas Memory Plus + Briela</title>
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #0f172a;
+      color: #fff;
+    }
+    header {
+      background: #1e293b;
+      padding: 12px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    header h1 { margin: 0; font-size: 22px; }
+    header p  { margin: 4px 0 0; color: #fbbf24; }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 16px; }
+    .card {
+      background: #fff;
+      color: #111;
+      border-radius: 16px;
+      padding: 20px;
+      margin: 12px 0;
+    }
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 16px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .btn-blue   { background: #2563eb; color: #fff; }
+    .btn-green  { background: #16a34a; color: #fff; }
+    .btn-orange { background: #ea580c; color: #fff; }
+    .btn-gray   { background: #e5e7eb; color: #111; }
+    .btn-pink   { background: #db2777; color: #fff; }
+    input, select {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      font-size: 16px;
+      margin: 8px 0;
+    }
+    .pasos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .pasos button { background: #7c3aed; color: #fff; padding: 18px; }
+    .qbox {
+      background: #fef9c3;
+      border: 3px solid #eab308;
+      border-radius: 16px;
+      padding: 22px;
+      text-align: center;
+      font-size: 36px;
+      font-weight: 900;
+      margin: 12px 0;
+    }
+    .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .opts button { background: #2563eb; color: #fff; font-size: 22px; padding: 14px; }
+    .ok  { color: #16a34a; font-weight: 900; }
+    .bad { color: #dc2626; font-weight: 900; }
+    .bar { height: 14px; background: #e5e7eb; border-radius: 99px; overflow: hidden; }
+    .bar > div { height: 100%; background: #dc2626; width: 100%; transition: width 0.2s linear; }
+    .small  { font-size: 13px; color: #475569; }
+    .hidden { display: none; }
+    .top    { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    #briela { border: 3px solid #db2777; background: #fdf2f8; color: #111; }
+    .briela-msg {
+      background: #fff;
+      border-radius: 12px;
+      padding: 12px;
+      margin: 8px 0;
+      border: 1px solid #fbcfe8;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>🧊 Memory Plus Internacional - Psic. Vinicio Viñan Guerrero</h1>
+    <p>Tablas Avanzadas Memory Plus + Briela</p>
+  </header>
+
+  <div class="wrap">
+
+    <div id="briela" class="card">
+      <h2>🎤 Briela - Asistente de voz</h2>
+      <p class="small">Briela va directo a la función que le pides. Voz femenina, español latinoamericano, sin deletrear.</p>
+
+      <div class="top">
+        <button class="btn-pink" onclick="activarBriela()">🎤 ACTIVAR BRIELA</button>
+        <button class="btn-gray" onclick="detenerBriela()">⏹ Detener Briela</button>
+        <button class="btn-gray" onclick="hablarBriela('Hola, soy Briela. Dime qué tabla quieres practicar.', brielaActiva)">🔊 Probar voz de Briela</button>
+      </div>
+
+      <p><b>Escuché:</b> <span id="brielaEscucha">—</span></p>
+
+      <div class="briela-msg" id="brielaRespuesta">
+        Hola, soy Briela. Puedes decirme: <b>“Briela abre Paso 1”</b>, <b>“Briela tabla 13 hasta 20”</b>, <b>“Briela escuchar”</b>, <b>“Briela regresar a evaluaciones”</b>.
+      </div>
+
+      <p class="small">
+        <b>Funciones numeradas:</b> 1. Paso 0 (Escuchar) - 2. Paso 1 - 3. Paso 2 - 4. Paso 3 - 5. Paso 4 - 6. Paso 5 - 7. Evaluaciones - 8. Inicio/Menú. Di: “Briela abre Paso 1” o “Briela tabla 13 hasta 20”.
+      </p>
+
+      <input id="brielaTexto" placeholder="O escribe aquí: Briela abre Paso 1">
+      <button class="btn-pink" onclick="procesarTextoBriela()">Enviar a Briela</button>
+    </div>
+
+    <div id="app">
+
+      <div class="card">
+        <div class="top">
+          <button class="btn-gray" onclick="irInicio()">Regresar al menú</button>
+          <button class="btn-gray" onclick="irEvaluaciones()">Regresar a evaluaciones</button>
+          <button class="btn-blue" onclick="volverAlLogin()">Volver al panel de acceso</button>
+        </div>
+
+        <label for="tabla">Tabla</label>
+        <select id="tabla"></select>
+
+        <label for="hasta">Hasta dónde</label>
+        <select id="hasta">
+          <option value="10">10</option>
+          <option value="20">20</option>
+          <option value="30">30</option>
+          <option value="50">50</option>
+          <option value="100">100</option>
+        </select>
+      </div>
+
+      <div id="menu" class="card">
+        <h2>Evaluaciones - Elige un Paso</h2>
+        <div class="pasos">
+          <button onclick="startPaso(0)">Paso 0<br>Escuchar</button>
+          <button onclick="startPaso(1)">Paso 1<br>Escribir en orden</button>
+          <button onclick="startPaso(2)">Paso 2<br>Escribir en desorden</button>
+          <button onclick="startPaso(3)">Paso 3<br>Escoger respuesta</button>
+          <button onclick="startPaso(4)">Paso 4<br>10 segundos</button>
+          <button onclick="startPaso(5)">Paso 5<br>Mixto</button>
+        </div>
+      </div>
+
+      <div id="game" class="card hidden">
+        <h2 id="tituloPaso"></h2>
+
+        <div class="top">
+          <button class="btn-gray" onclick="irEvaluaciones()">Regresar a evaluaciones</button>
+          <button class="btn-gray" onclick="irInicio()">Regresar al menú</button>
+          <button class="btn-blue" onclick="volverAlLogin()">Volver al panel de acceso</button>
+        </div>
+
+        <div id="paso0ctrl" class="hidden top" style="margin:10px 0">
+          <button class="btn-blue" onclick="escuchar(false)">▶ Escuchar normal</button>
+          <button class="btn-blue" onclick="escuchar(true)">◀ Escuchar al revés</button>
+          <button class="btn-gray" onclick="pausarVoz()">⏸ Pausar</button>
+          <button class="btn-gray" onclick="detenerVoz()">⏹ Detener</button>
+        </div>
+
+        <p>Tiempo: <b id="timer">00:00</b> | Aciertos: <b id="aciertos">0</b> / <span id="total"></span></p>
+        <div class="bar"><div id="barra"></div></div>
+
+        <div class="qbox" id="pregunta">13 x 1 = ?</div>
+
+        <div id="zonaEscribir">
+          <input id="resp" type="number" placeholder="Escribe la respuesta">
+          <button class="btn-green" onclick="responderEscrito()">Listo</button>
+        </div>
+
+        <div id="zonaOpciones" class="opts hidden"></div>
+
+        <p id="feedback"></p>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+    let reconocimiento = null;
+    let brielaActiva = false;
+    let ultimoComando = '';
+    let tiempoUltimoComando = 0;
+
+    function iniciarEscuchaSegura() {
+      if (!brielaActiva || !reconocimiento || speechSynthesis.speaking) return;
+      try { reconocimiento.start(); } catch (e) {}
+    }
+
+    function hablarBriela(texto, reanudarEscucha = false) {
+      speechSynthesis.cancel();
+      if (reconocimiento) {
+        try { reconocimiento.abort(); } catch (e) {}
+      }
+
+      const u = new SpeechSynthesisUtterance(texto);
+      u.lang = 'es-419';
+      u.rate = 1;
+      u.pitch = 1.08;
+
+      const voces = speechSynthesis.getVoices();
+      const vozElegida =
+        voces.find(v => (v.lang.includes('es-MX') || v.lang.includes('es-419') || v.lang.includes('es-US')) && v.name.toLowerCase().includes('female')) ||
+        voces.find(v => v.lang.toLowerCase().includes('es') && (v.name.toLowerCase().includes('paulina') || v.name.toLowerCase().includes('sabina') || v.name.toLowerCase().includes('helena') || v.name.toLowerCase().includes('female'))) ||
+        voces.find(v => v.lang.toLowerCase().startsWith('es')) ||
+        voces[0];
+
+      if (vozElegida) u.voice = vozElegida;
+
+      u.onend = () => {
+        if (reanudarEscucha && brielaActiva) {
+          setTimeout(iniciarEscuchaSegura, 300);
+        }
+      };
+
+      u.onerror = () => {
+        if (reanudarEscucha && brielaActiva) {
+          setTimeout(iniciarEscuchaSegura, 300);
+        }
+      };
+
+      document.getElementById('brielaRespuesta').textContent = texto;
+      speechSynthesis.speak(u);
+    }
+
+    function activarBriela() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        hablarBriela('Tu navegador no permite reconocimiento de voz. Usa Chrome o escribe tu pedido abajo.', false);
+        return;
+      }
+
+      if (reconocimiento) {
+        try { reconocimiento.abort(); } catch (e) {}
+      }
+
+      reconocimiento = new SR();
+      reconocimiento.lang = 'es-419';
+      reconocimiento.continuous = false;
+      reconocimiento.interimResults = false;
+      brielaActiva = true;
+
+      reconocimiento.onresult = (e) => {
+        const resultado = e.results[e.results.length - 1][0].transcript.trim();
+        document.getElementById('brielaEscucha').textContent = resultado;
+        procesarBriela(resultado);
+      };
+
+      reconocimiento.onerror = (e) => {
+        if (e.error === 'no-speech' || e.error === 'aborted') return;
+        document.getElementById('brielaRespuesta').textContent =
+          'No te escuché bien. Intenta hablar más claro o escribe tu pedido abajo.';
+      };
+
+      reconocimiento.onend = () => {
+        if (brielaActiva && !speechSynthesis.speaking) {
+          setTimeout(iniciarEscuchaSegura, 300);
+        }
+      };
+
+      hablarBriela('Hola, soy Briela. Dime qué quieres hacer, por ejemplo, Briela abre Paso 1.', true);
+    }
+
+    function detenerBriela() {
+      brielaActiva = false;
+      if (reconocimiento) {
+        try { reconocimiento.abort(); } catch (e) {}
+      }
+      speechSynthesis.cancel();
+      document.getElementById('brielaRespuesta').textContent = 'Briela detenida.';
+    }
+
+    function procesarTextoBriela() {
+      const input = document.getElementById('brielaTexto');
+      const texto = input.value.trim();
+      if (!texto) return;
+      document.getElementById('brielaEscucha').textContent = texto;
+      procesarBriela(texto);
+    }
+
+    function normalizarTexto(texto) {
+      return texto
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/\buno\b/g, '1')
+        .replace(/\bdos\b/g, '2')
+        .replace(/\btres\b/g, '3')
+        .replace(/\bcuatro\b/g, '4')
+        .replace(/\bcinco\b/g, '5')
+        .replace(/\bseis\b/g, '6')
+        .replace(/\bsiete\b/g, '7')
+        .replace(/\bocho\b/g, '8')
+        .replace(/\bdiez\b/g, '10')
+        .replace(/\bveinte\b/g, '20')
+        .replace(/\btreinta\b/g, '30')
+        .replace(/\bcincuenta\b/g, '50')
+        .replace(/\bcien\b/g, '100')
+        .trim();
+    }
+
+    function procesarBriela(texto) {
+      const t = normalizarTexto(texto);
+      if (!t) return;
+
+      const ahora = Date.now();
+      if (t === ultimoComando && (ahora - tiempoUltimoComando) < 1500) return;
+      ultimoComando = t;
+      tiempoUltimoComando = ahora;
+
+      if (t.includes('pausa') || t.includes('detener') || t.includes('para')) {
+        detenerVoz();
+        hablarBriela('Detenido.', brielaActiva);
+        return;
+      }
+
+      if (t.includes('funcion 1') || t.includes('paso 0') || t.includes('escuchar')) {
+        startPaso(0);
+        hablarBriela('Abriendo Paso 0 para escuchar.', brielaActiva);
+        return;
+      }
+      if (t.includes('funcion 2') || t.includes('paso 1')) {
+        startPaso(1);
+        hablarBriela('Abriendo Paso 1, escribir en orden.', brielaActiva);
+        return;
+      }
+      if (t.includes('funcion 3') || t.includes('paso 2')) {
+        startPaso(2);
+        hablarBriela('Abriendo Paso 2, escribir en desorden.', brielaActiva);
+        return;
+      }
+      if (t.includes('funcion 4') || t.includes('paso 3')) {
+        startPaso(3);
+        hablarBriela('Abriendo Paso 3, escoger respuesta.', brielaActiva);
+        return;
+      }
+      if (t.includes('funcion 5') || t.includes('paso 4')) {
+        startPaso(4);
+        hablarBriela('Abriendo Paso 4, diez segundos por respuesta.', brielaActiva);
+        return;
+      }
+      if (t.includes('funcion 6') || t.includes('paso 5')) {
+        startPaso(5);
+        hablarBriela('Abriendo Paso 5, modo mixto.', brielaActiva);
+        return;
+      }
+      if (t.includes('funcion 7') || t.includes('evaluaciones')) {
+        irEvaluaciones();
+        hablarBriela('Regresando a evaluaciones.', brielaActiva);
+        return;
+      }
+      if (t.includes('funcion 8') || t.includes('inicio') || t.includes('menu')) {
+        irInicio();
+        hablarBriela('Regresando al menú principal.', brielaActiva);
+        return;
+      }
+
+      const matchTabla = t.match(/tabla\s*(\d+)/);
+      const matchHasta = t.match(/hasta\s*(\d+)/);
+      if (matchTabla) {
+        const numTabla = parseInt(matchTabla[1], 10);
+        if (numTabla >= 1 && numTabla <= 100) {
+          document.getElementById('tabla').value = numTabla;
+        }
+        if (matchHasta) {
+          const valHasta = matchHasta[1];
+          const selectHasta = document.getElementById('hasta');
+          const existeOpcion = Array.from(selectHasta.options).some(opt => opt.value === valHasta);
+          if (existeOpcion) selectHasta.value = valHasta;
+        }
+        hablarBriela('Listo, tabla ' + matchTabla[1] + (matchHasta ? ' hasta ' + matchHasta[1] : '') + '. Dime qué paso quieres.', brielaActiva);
+        return;
+      }
+
+      hablarBriela('No entendí ese comando. Di por ejemplo: Briela abre Paso 1 o Briela tabla 13 hasta 20.', brielaActiva);
+    }
+
+    let tabla = 13;
+    let hasta = 10;
+    let preguntas = [];
+    let idx = 0;
+    let aciertos = 0;
+    let timerInt = null;
+    let seg = 0;
+    let tiempoPaso4 = null;
+    let tiempoRestante = 10;
+    let modoMixtoEscrito = true;
+
+    (function poblarTablas() {
+      const selectTabla = document.getElementById('tabla');
+      for (let i = 1; i <= 100; i++) {
+        const opcion = document.createElement('option');
+        opcion.value = i;
+        opcion.text = 'Tabla ' + i;
+        if (i === 13) opcion.selected = true;
+        selectTabla.appendChild(opcion);
+      }
+    })();
+
+    function irInicio() {
+      detenerVoz();
+      clearInterval(timerInt);
+      clearInterval(tiempoPaso4);
+      document.getElementById('game').classList.add('hidden');
+      document.getElementById('menu').classList.remove('hidden');
+    }
+
+    function irEvaluaciones() {
+      detenerVoz();
+      clearInterval(timerInt);
+      clearInterval(tiempoPaso4);
+      document.getElementById('game').classList.add('hidden');
+      document.getElementById('menu').classList.remove('hidden');
+    }
+
+    function volverAlLogin() {
+      detenerBriela();
+      detenerVoz();
+      clearInterval(timerInt);
+      clearInterval(tiempoPaso4);
+      window.location.href = 'index.html';
+    }
+
+    function startPaso(p) {
+      detenerVoz();
+      clearInterval(timerInt);
+      clearInterval(tiempoPaso4);
+
+      tabla = parseInt(document.getElementById('tabla').value, 10);
+      hasta = parseInt(document.getElementById('hasta').value, 10);
+
+      preguntas = [];
+      for (let i = 1; i <= hasta; i++) preguntas.push(i);
+
+      if (p === 2 || p === 5) {
+        preguntas.sort(() => Math.random() - 0.5);
+      }
+
+      idx = 0;
+      aciertos = 0;
+      seg = 0;
+      window.pasoActual = p;
+      modoMixtoEscrito = true;
+
+      document.getElementById('menu').classList.add('hidden');
+      document.getElementById('game').classList.remove('hidden');
+      document.getElementById('tituloPaso').textContent = 'Paso ' + p + ' - Tabla ' + tabla + ' hasta ' + hasta;
+      document.getElementById('paso0ctrl').classList.toggle('hidden', p !== 0);
+      document.getElementById('total').textContent = preguntas.length;
+      document.getElementById('aciertos').textContent = 0;
+      document.getElementById('timer').textContent = '00:00';
+
+      timerInt = setInterval(() => {
+        seg++;
+        const mins = String(Math.floor(seg / 60)).padStart(2, '0');
+        const secs = String(seg % 60).padStart(2, '0');
+        document.getElementById('timer').textContent = mins + ':' + secs;
+      }, 1000);
+
+      mostrar();
+    }
+
+    function mostrar() {
+      if (idx >= preguntas.length) {
+        document.getElementById('pregunta').textContent = '¡Terminaste! Aciertos: ' + aciertos + ' / ' + preguntas.length;
+        document.getElementById('zonaEscribir').classList.add('hidden');
+        document.getElementById('zonaOpciones').classList.add('hidden');
+        clearInterval(timerInt);
+        clearInterval(tiempoPaso4);
+        return;
+      }
+
+      const factor = preguntas[idx];
+      const correcto = tabla * factor;
+
+      document.getElementById('pregunta').textContent = tabla + ' x ' + factor + ' = ?';
+      document.getElementById('aciertos').textContent = aciertos;
+      document.getElementById('feedback').textContent = '';
+
+      const p = window.pasoActual;
+      const inputResp = document.getElementById('resp');
+      inputResp.value = '';
+      inputResp.focus();
+
+      const usarOpciones = (p === 3) || (p === 5 && !modoMixtoEscrito);
+
+      if (usarOpciones) {
+        document.getElementById('zonaEscribir').classList.add('hidden');
+        const zonaOpts = document.getElementById('zonaOpciones');
+        zonaOpts.classList.remove('hidden');
+
+        const opcionesSet = new Set([correcto]);
+        let intentosSeguridad = 0;
+        while (opcionesSet.size < 4 && intentosSeguridad < 50) {
+          const offset = Math.floor(Math.random() * 20) - 10;
+          const candidato = Math.max(0, correcto + offset);
+          if (candidato !== correcto) opcionesSet.add(candidato);
+          intentosSeguridad++;
+        }
+
+        const opcionesBarajadas = [...opcionesSet].sort(() => Math.random() - 0.5);
+        zonaOpts.innerHTML = '';
+        opcionesBarajadas.forEach(valor => {
+          const btn = document.createElement('button');
+          btn.textContent = valor;
+          btn.onclick = () => responderOpcion(valor, correcto);
+          zonaOpts.appendChild(btn);
+        });
+      } else {
+        document.getElementById('zonaEscribir').classList.remove('hidden');
+        document.getElementById('zonaOpciones').classList.add('hidden');
+      }
+
+      if (p === 4) {
+        tiempoRestante = 10;
+        document.getElementById('barra').style.width = '100%';
+        clearInterval(tiempoPaso4);
+
+        tiempoPaso4 = setInterval(() => {
+          tiempoRestante--;
+          document.getElementById('barra').style.width = (tiempoRestante * 10) + '%';
+
+          if (tiempoRestante <= 0) {
+            clearInterval(tiempoPaso4);
+            document.getElementById('feedback').innerHTML =
+              '<span class="bad">⏰ Tiempo agotado. Respuesta: ' + correcto + '</span>';
+            idx++;
+            setTimeout(mostrar, 1200);
+          }
+        }, 1000);
+      } else {
+        document.getElementById('barra').style.width = '100%';
+      }
+    }
+
+    function responderEscrito() {
+      const factor = preguntas[idx];
+      const correcto = tabla * factor;
+      const valorIngresado = parseInt(document.getElementById('resp').value, 10);
+
+      if (isNaN(valorIngresado)) return;
+
+      if (valorIngresado === correcto) {
+        aciertos++;
+        document.getElementById('feedback').innerHTML = '<span class="ok">✅ Correcto</span>';
+      } else {
+        document.getElementById('feedback').innerHTML =
+          '<span class="bad">❌ Incorrecto. Respuesta: ' + correcto + '</span>';
+      }
+
+      clearInterval(tiempoPaso4);
+      if (window.pasoActual === 5) modoMixtoEscrito = !modoMixtoEscrito;
+      idx++;
+      setTimeout(mostrar, 900);
+    }
+
+    function responderOpcion(valorElegido, correcto) {
+      if (valorElegido === correcto) {
+        aciertos++;
+        document.getElementById('feedback').innerHTML = '<span class="ok">✅ Correcto</span>';
+      } else {
+        document.getElementById('feedback').innerHTML =
+          '<span class="bad">❌ Incorrecto. Respuesta: ' + correcto + '</span>';
+      }
+
+      clearInterval(tiempoPaso4);
+      if (window.pasoActual === 5) modoMixtoEscrito = !modoMixtoEscrito;
+      idx++;
+      setTimeout(mostrar, 900);
+    }
+
+    function escuchar(reversa) {
+      detenerVoz();
+      tabla = parseInt(document.getElementById('tabla').value, 10);
+      hasta = parseInt(document.getElementById('hasta').value, 10);
+
+      const lista = [];
+      for (let i = 1; i <= hasta; i++) lista.push(i);
+      if (reversa) lista.reverse();
+
+      let i = 0;
+      window.hablando = true;
+
+      function hablarSiguiente() {
+        if (!window.hablando || i >= lista.length) return;
+        const factor = lista[i];
+        const frase = tabla + ' por ' + factor + ' es igual a ' + (tabla * factor);
+        const u = new SpeechSynthesisUtterance(frase);
+        u.lang = 'es-MX';
+        u.rate = 0.9;
+        u.onend = () => {
+          i++;
+          setTimeout(hablarSiguiente, 400);
+        };
+        speechSynthesis.speak(u);
+      }
+
+      hablarSiguiente();
+    }
+
+    function pausarVoz() {
+      if (speechSynthesis.speaking) speechSynthesis.pause();
+    }
+
+    function detenerVoz() {
+      window.hablando = false;
+      speechSynthesis.cancel();
+    }
+  </script>
+</body>
+</html>
